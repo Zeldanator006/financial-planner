@@ -91,7 +91,7 @@ function plan(){
   const bt=bills.reduce((s,x)=>s+x.amt,0),et=mEvery()*share;
   out.push({...e,end,share,bills,bt,et,left:e.amount-bt-et,hold:0,now:e.date<=t});
  }
- for(let i=out.length-1;i>0;i--)if(out[i].left<0){out[i-1].left+=out[i].left;out[i-1].hold+=-out[i].left;out[i-1].holdFor=out[i].date;out[i].left=0}
+ for(let i=out.length-1;i>0;i--)if(out[i].left<0){out[i-1].left+=out[i].left;out[i-1].hold+=-out[i].left;out[i-1].holdFor=out[i].date;out[i].carried=-out[i].left;out[i].left=0}
  const gm=mGoals();
  for(const c of out){
   const want=gm*c.share;
@@ -113,7 +113,7 @@ function renderTop(){
   const parts=[['Bills',c.bt+c.hold,'bills'],['Everyday',c.et,'everyday'],['Savings',c.gt,'goals'],['Free to spend',Math.max(0,c.free),'free']];
   const tot=Math.max(c.amount,parts.reduce((s,p)=>s+p[1],0))||1;
   bar.innerHTML=parts.filter(p=>p[1]>0.5).map(p=>`<div style="width:${p[1]/tot*100}%;background:${COL[p[2]]}" title="${p[0]}: ${esc(money(p[1]))}">${p[1]/tot>.12?esc(p[0]+' '+money(p[1])):''}</div>`).join('');
-  lede.innerHTML=`Next payday is <b>${esc(fd(c.date))}</b>: <b>${esc(money(c.amount))}</b>. Put <b>${esc(money(c.bt+c.hold))}</b> toward bills, keep <b>${esc(money(c.et))}</b> for everyday spending, save <b>${esc(money(c.gt))}</b>, and <b>${esc(money(Math.max(0,c.free)))}</b> is yours to spend.`;
+  lede.innerHTML=`Next payday is <b>${esc(fd(c.date))}</b>: <b>${esc(money(c.amount))}</b>. Put <b>${esc(money(c.bt+c.hold))}</b> toward bills, keep <b>${esc(money(c.et))}</b> for everyday spending${c.carried>0.5?` (with <b>${esc(money(c.carried))}</b> held back from your previous check to make it fit)`:''}, save <b>${esc(money(c.gt))}</b>, and <b>${esc(money(Math.max(0,c.free)))}</b> is yours to spend.`;
  }
  $('#figs').innerHTML=[['Monthly take-home',mi,'#e6f5c8'],['Bills',mb,COL.bills],['Everyday',me_,COL.everyday],['Savings',mg,COL.goals],['Left over',free,free<0?'#ff6f59':COL.free]].map(([l,v,col])=>`<div style="--c:${col}"><span>${l} per month</span><b>${esc(money(v))}</b></div>`).join('');
  const short=P.find(x=>x.left<-0.5);
@@ -127,7 +127,7 @@ function renderPlan(P){
   const bl=c.bills.map(b=>`<div class="row sub"><span>${esc(b.name)}${b.due?' · '+esc(MONTHS[b.due.getMonth()]+' '+b.due.getDate()):''}${b.paid?'<span class="pill">Paid</span>':''}</span><span>${esc(money(b.amt))}</span></div>`).join('');
   const gl=c.goals.filter(g=>g.amt>0.5).map(g=>`<div class="row sub"><span>${esc(g.name)}</span><span>${esc(money(g.amt))}</span></div>`).join('');
   return `<div class="check${c.now?' now':''}"><h3><span>${esc(fd(c.date))}</span><span>${esc(money(c.amount))}</span></h3><div class="src">${c.now?'Current pay period · ':''}${esc(c.names.join(' + '))}, until ${esc(fd(c.end))}</div>
-  <div class="row"><span><i class="dot" style="--c:#8fa7a0"></i>Bills</span><span>${esc(money(c.bt))}</span></div>${bl||'<div class="row sub"><span>None due this period</span><span></span></div>'}
+  ${c.carried>0.5?`<div class="row"><span>Plus held from previous check</span><span>+${esc(money(c.carried))}</span></div>`:''}<div class="row"><span><i class="dot" style="--c:#8fa7a0"></i>Bills</span><span>${esc(money(c.bt))}</span></div>${bl||'<div class="row sub"><span>None due this period</span><span></span></div>'}
   ${c.hold>0.5?`<div class="row"><span><i class="dot" style="--c:#8fa7a0"></i>Hold for ${esc(fd(c.holdFor))} bills</span><span>${esc(money(c.hold))}</span></div>`:''}
   <div class="row"><span><i class="dot" style="--c:#9bcf63"></i>Everyday spending</span><span>${esc(money(c.et))}</span></div>
   <div class="row"><span><i class="dot" style="--c:#2fb596"></i>Savings</span><span>${esc(money(c.gt))}</span></div>${gl}
