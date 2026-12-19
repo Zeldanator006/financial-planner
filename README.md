@@ -21,7 +21,11 @@ Everything stays on your computer. There is no server and no account.
    npm start
    ```
 
-## Make an installer
+## Install
+
+Download the installer for your computer from the [latest release](https://github.com/Zeldanator006/financial-planner/releases/latest): `.exe` for Windows, `.dmg` for Mac, `.AppImage` for Linux.
+
+## Make an installer yourself
 
 Run `npm run dist` on the computer you want the installer for. You get a `.exe` on Windows, a `.dmg` on macOS, or an `.AppImage` on Linux, in the `dist/` folder.
 

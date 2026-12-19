@@ -1,10 +1,13 @@
 # Builds installers for Windows, macOS and Linux.
-# Run it from the Actions tab ("Run workflow"), then download the installer from the run's Artifacts.
+# Pushing a tag like v0.1.0 publishes the installers on the Releases page.
+# You can also run it from the Actions tab and download from the run's Artifacts.
 name: Build installers
 on:
   workflow_dispatch:
   push:
     tags: ['v*']
+permissions:
+  contents: write
 jobs:
   build:
     strategy:
@@ -29,3 +32,11 @@ jobs:
             dist/*.dmg
             dist/*.AppImage
           if-no-files-found: error
+      - name: Attach installers to the release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/*.exe
+            dist/*.dmg
+            dist/*.AppImage
