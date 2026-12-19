@@ -63,6 +63,15 @@ The installers aren't code-signed. The first time you open the app, Windows Smar
 
 If Plaid isn't worth it for you, export a CSV from your bank and drop it into **Activity**. You get the same features, just with a manual step.
 
+## If the window stays blank
+
+The app restarts itself once with graphics acceleration turned off if its window never draws. If it's still blank:
+
+- **Windows:** right-click the Financial Planner shortcut, choose **Properties**, add ` --disable-gpu` to the end of **Target**, and open it again.
+- **Any system:** create an empty file named `disable-gpu` in the data folder below.
+
+Errors are written to `app.log` in the same folder.
+
 ## Where your data lives
 
 Your data is saved in the app's data folder:

@@ -147,7 +147,7 @@ ipcMain.handle('plan:save', (_e, state) => { writeJson(PLAN(), state); return tr
 // Some Windows graphics drivers show only the background colour. If the page
 // doesn't report in, the app restarts once with hardware acceleration turned off.
 const GPU_FLAG = () => file('disable-gpu');
-if (fs.existsSync(path.join(app.getPath('userData'), 'disable-gpu'))) app.disableHardwareAcceleration();
+if (process.argv.includes('--disable-gpu') || fs.existsSync(path.join(app.getPath('userData'), 'disable-gpu'))) app.disableHardwareAcceleration();
 const log = msg => { try { fs.appendFileSync(file('app.log'), `${new Date().toISOString()} ${msg}\n`); } catch { /* ignore */ } };
 let pageReady = false;
 ipcMain.on('app:ready', () => { pageReady = true; });
@@ -169,8 +169,9 @@ function createWindow() {
     log(why);
     if (!fs.existsSync(GPU_FLAG())) { fs.writeFileSync(GPU_FLAG(), '1'); app.relaunch(); app.exit(0); }
   };
+  setTimeout(() => { if (!pageReady) fallback('page did not start within 15s'); }, 15000);
   setTimeout(async () => {
-    if (!pageReady) return fallback('page did not start within 12s');
+    if (!pageReady || win.isDestroyed() || win.isMinimized() || !win.isVisible()) return;
     try {
       const img = await win.webContents.capturePage();
       const { width, height } = img.getSize();
@@ -180,7 +181,7 @@ function createWindow() {
       for (let i = 0; i < px.length; i += 4 * 97) if (Math.abs(px[i] - px[0]) + Math.abs(px[i + 1] - px[1]) + Math.abs(px[i + 2] - px[2]) > 30) differs++;
       if (differs < 5) fallback('window is a single colour after start');
     } catch (e) { log('capture failed: ' + e.message); }
-  }, 6000);
+  }, 8000);
 
   // Plaid opens some banks' sign-in (OAuth) in a popup from its own frame: allow those.
   // Every other link opens in your normal browser.
