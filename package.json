@@ -1,0 +1,31 @@
+{
+  "name": "financial-planner",
+  "productName": "Financial Planner",
+  "version": "0.1.0",
+  "description": "Desktop paycheck planner and budget tracker with optional Plaid bank sync",
+  "main": "src/main.js",
+  "author": "Zeldanator006",
+  "license": "UNLICENSED",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder",
+    "dist:win": "electron-builder --win",
+    "dist:mac": "electron-builder --mac",
+    "dist:linux": "electron-builder --linux"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.zeldanator006.financialplanner",
+    "productName": "Financial Planner",
+    "files": ["src/**/*", "package.json"],
+    "win": { "target": "nsis" },
+    "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true },
+    "mac": { "target": "dmg", "category": "public.app-category.finance" },
+    "linux": { "target": "AppImage", "category": "Finance" },
+    "publish": null
+  }
+}

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Financial planner</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.plaid.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; frame-src https://cdn.plaid.com https://*.plaid.com; connect-src 'self' https://*.plaid.com; img-src 'self' data: https:">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<script async src="https://cdn.plaid.com/link/v2/stable/link-initialize.js"></script></head><body>
+<header><div class="wrap">
+ <div class="top"><h1>Financial planner</h1><span class="status" id="status">Loading your plan…</span></div>
+ <p class="lede" id="lede">Working out your next paycheck…</p>
+ <div class="bar" id="bar" role="img" aria-label="How your next paycheck is split"></div>
+ <div class="figs" id="figs"></div>
+ <div id="topwarn"></div>
+</div></header>
+<nav><div class="wrap">
+ <a href="#plan" data-r="plan">Paycheck plan</a><a href="#setup" data-r="setup">Money in and out</a><a href="#activity" data-r="activity">Activity</a><a href="#bank" data-r="bank">Bank connection</a>
+ <span class="sp"></span><button class="ghost" id="undo" disabled title="Undo last change">Undo</button>
+</div></nav>
+<main class="wrap">
+ <div class="loading" id="loading">Loading your plan…</div>
+ <div id="sampleBanner" class="banner" hidden><span>These are sample numbers so you can see how it works. Change them to yours, or start from nothing.</span><button id="startBlank">Start blank</button></div>
+
+ <div id="v-plan" hidden>
+  <section>
+   <h2>Your next paychecks</h2>
+   <p class="hint">Each paycheck is split into bills, everyday spending, savings and what is left to spend freely. Choose how bills are covered:</p>
+   <div class="seg" style="margin-bottom:16px"><button data-mode="due">Pay bills from the check before they're due</button><button data-mode="even">Set aside the same amount every check</button></div>
+   <p class="hint" id="modeHint"></p>
+   <div class="checks" id="checks"></div>
+  </section>
+  <section>
+   <h2>This month so far</h2>
+   <p class="hint" id="monthHint"></p>
+   <div class="cats" id="planCats"></div>
+  </section>
+ </div>
+
+ <div id="v-setup" hidden>
+  <p class="hint">Everything here saves as you type. Amounts are what you pay each time, and the app works out the monthly totals.</p>
+  <section><h2>Income</h2><p class="hint">Your take-home pay, after tax. "Next payday" sets the schedule.</p><div id="t-income"></div><button data-add="income">Add income</button></section>
+  <section><h2>Bills</h2><p class="hint">Fixed payments with a due date: rent, loans, utilities, insurance, subscriptions. "Shows on statement as" is a word from your bank's description (like toyota or comcast), so the app can spot when a bill is paid.</p><div id="t-bills"></div><button data-add="bills">Add bill</button></section>
+  <section><h2>Everyday spending</h2><p class="hint">Monthly budgets for things that vary: groceries, gas, eating out.</p><div id="t-everyday"></div><button data-add="everyday">Add spending budget</button></section>
+  <section><h2>Savings goals</h2><p class="hint">How much you want to put away each month. Goals are funded after bills and everyday spending.</p><div id="t-goals"></div><button data-add="goals">Add goal</button></section>
+  <section><h2>Currency</h2><div style="max-width:220px"><select id="currency"><option>USD</option><option>CAD</option><option>GBP</option><option>EUR</option><option>AUD</option><option>NZD</option></select></div></section>
+ </div>
+
+ <div id="v-activity" hidden>
+  <section>
+   <h2>Bring in your transactions</h2>
+   <p class="hint">Download a CSV of your account history from your bank's website or app, then drop it here. Transactions are sorted into categories automatically, and duplicates are skipped.</p>
+   <label class="drop" id="drop"><div>Drop a CSV file here, or <u>choose a file</u></div><input type="file" id="file" accept=".csv,text/csv" hidden></label>
+   <label style="display:flex;gap:8px;align-items:center;margin-top:10px;font-size:15px"><input type="checkbox" id="flip" style="width:22px;min-height:22px"> My bank lists spending as positive numbers</label>
+   <div class="msg" id="impMsg"></div>
+  </section>
+  <section>
+   <h3 style="margin-bottom:8px">Add one by hand</h3>
+   <form class="add" id="addTx">
+    <div><label for="txDate">Date</label><input type="date" id="txDate" required></div>
+    <div style="grid-column:span 2"><label for="txDesc">Description</label><input id="txDesc" required placeholder="Kroger"></div>
+    <div><label for="txAmt">Amount</label><input id="txAmt" type="number" step="0.01" required placeholder="-54.20"></div>
+    <div><label for="txCat">Category</label><select id="txCat"></select></div>
+    <button class="pri">Add</button>
+   </form>
+   <p class="hint" style="margin-top:6px">Use a minus sign for money going out.</p>
+  </section>
+  <section class="grid2">
+   <div>
+    <div class="tools"><h2 style="margin:0;flex:1 1 auto">Spending by category</h2><div style="width:180px"><select id="month" aria-label="Month"></select></div></div>
+    <div class="figs" id="monthFigs" style="margin:0 0 14px"></div>
+    <div class="cats" id="actCats"></div>
+   </div>
+   <div>
+    <div class="tools"><h2 style="margin:0;flex:1 1 auto">Transactions</h2><div style="width:200px"><input id="search" type="search" placeholder="Search" aria-label="Search transactions"></div></div>
+    <div id="txTable"></div>
+   </div>
+  </section>
+ </div>
+
+ <div id="v-bank" hidden>
+  <section>
+   <h2>Connected banks</h2>
+   <p class="hint">Your bank connects through Plaid. You sign in on Plaid's own secure screen, and this app only gets read-only access to transactions. Your Plaid keys and bank tokens are encrypted and stored on this computer only.</p>
+   <div id="items"></div>
+   <div class="tools" style="margin-top:12px"><button class="pri" id="plaidConnect">Connect a bank</button><button id="plaidSync">Sync transactions now</button></div>
+   <div class="msg" id="plaidMsg"></div>
+  </section>
+  <section>
+   <h2>Plaid keys</h2>
+   <p class="hint">Get these free from your <a href="https://dashboard.plaid.com/developers/keys">Plaid dashboard</a> under Developers, Keys. Start with Sandbox to try it with test banks (username user_good, password pass_good). Switch to Production once Plaid approves your account for real banks.</p>
+   <form class="add" id="plaidKeys" autocomplete="off">
+    <div><label for="pEnv">Environment</label><select id="pEnv"><option value="sandbox">Sandbox (test banks)</option><option value="production">Production (real banks)</option></select></div>
+    <div style="grid-column:span 2"><label for="pId">Client ID</label><input id="pId" autocomplete="off" spellcheck="false"></div>
+    <div style="grid-column:span 2"><label for="pSecret">Secret</label><input id="pSecret" type="password" autocomplete="off" placeholder="Saved, hidden"></div>
+    <button class="pri">Save keys</button>
+   </form>
+   <div class="msg" id="keysMsg"></div>
+  </section>
+  <section>
+   <h3 style="margin-bottom:8px">No Plaid account? Use CSV files</h3>
+   <p class="hint">Every bank lets you download your history as a CSV file. Drop it in Activity and it works the same way.</p>
+  </section>
+ </div>
+</main>
+<script src="app.js"></script>
+</body></html>
