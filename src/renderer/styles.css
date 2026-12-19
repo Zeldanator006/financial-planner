@@ -75,3 +75,11 @@ a{color:var(--acc)}
 .loading{padding:40px 0;color:var(--mute)}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-size:13px;padding-top:12px}.stack td:empty{display:none}.bar{height:48px}}
 @media(prefers-reduced-motion:reduce){.bar div{transition:none}}
+/* column sizing for the setup tables and activity list */
+[data-k=amount]{min-width:6.5em}
+[data-k=day]{min-width:4.5em;max-width:6em}
+select[data-k=freq]{min-width:9em}
+select[data-k=month]{min-width:5.5em}
+select[data-k=cat],select[data-tx]{min-width:11em}
+#txTable td:first-child{white-space:nowrap}
+@media(max-width:600px){header{padding:16px 0 18px}.lede{font-size:16px}.figs b{font-size:21px}}
