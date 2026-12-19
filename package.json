@@ -1,7 +1,7 @@
 {
   "name": "financial-planner",
   "productName": "Financial Planner",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Desktop paycheck planner and budget tracker with optional Plaid bank sync",
   "main": "src/main.js",
   "author": "Zeldanator006",

@@ -2,6 +2,7 @@
 const { contextBridge, ipcRenderer } = require('electron');
 const call = ch => (...a) => ipcRenderer.invoke(ch, ...a);
 contextBridge.exposeInMainWorld('api', {
+  ready: () => ipcRenderer.send('app:ready'),
   load: call('plan:load'),
   save: call('plan:save'),
   plaidStatus: call('plaid:status'),

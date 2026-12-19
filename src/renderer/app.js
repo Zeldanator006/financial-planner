@@ -216,7 +216,7 @@ async function boot(){
  try{s=await window.api.load()}catch{}
  st=fix(s||sample());loaded=true;$('#loading').hidden=true;
  setStatus(s?'Saved on this computer':'Showing sample numbers');
- renderAll();route();refreshBank();
+ renderAll();route();window.api.ready?.();refreshBank();
  if(s&&(await window.api.plaidStatus()).items.length)syncBank(true);
 }
 

@@ -143,6 +143,15 @@ ipcMain.handle('plaid:remove', async (_e, itemId) => {
 ipcMain.handle('plan:load', () => readJson(PLAN(), null));
 ipcMain.handle('plan:save', (_e, state) => { writeJson(PLAN(), state); return true; });
 
+/* ---------------- Startup safety ---------------- */
+// Some Windows graphics drivers show only the background colour. If the page
+// doesn't report in, the app restarts once with hardware acceleration turned off.
+const GPU_FLAG = () => file('disable-gpu');
+if (fs.existsSync(path.join(app.getPath('userData'), 'disable-gpu'))) app.disableHardwareAcceleration();
+const log = msg => { try { fs.appendFileSync(file('app.log'), `${new Date().toISOString()} ${msg}\n`); } catch { /* ignore */ } };
+let pageReady = false;
+ipcMain.on('app:ready', () => { pageReady = true; });
+
 /* ---------------- Window ---------------- */
 function createWindow() {
   const win = new BrowserWindow({
@@ -151,6 +160,15 @@ function createWindow() {
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true, nodeIntegration: false },
   });
   win.loadFile(path.join(__dirname, 'renderer', 'index.html'));
+
+  win.webContents.on('did-fail-load', (_e, code, desc, url) => log(`load failed ${code} ${desc} ${url}`));
+  win.webContents.on('render-process-gone', (_e, d) => { log(`renderer gone: ${d.reason}`); if (d.reason !== 'clean-exit') win.reload(); });
+  win.webContents.on('console-message', (_e, level, message) => { if (level >= 3) log(`console: ${message}`); });
+  setTimeout(() => {
+    if (pageReady) return;
+    log('page did not start within 12s');
+    if (!fs.existsSync(GPU_FLAG())) { fs.writeFileSync(GPU_FLAG(), '1'); app.relaunch(); app.exit(0); }
+  }, 12000);
 
   // Plaid opens some banks' sign-in (OAuth) in a popup from its own frame: allow those.
   // Every other link opens in your normal browser.

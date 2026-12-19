@@ -1,8 +1,8 @@
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0b1311);--ink:light-dark(#10201c,#e7efea);--mute:light-dark(#566863,#9db0a9);--line:light-dark(#dde6e1,#22322e);--card:light-dark(#f3f7f4,#121e1b);--g:#00463c;--lime:#e6f5c8;--coral:#e8553f;--acc:light-dark(#00675a,#7fd9c2)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;line-height:1.1;margin:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI",system-ui,-apple-system,Inter,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,sans-serif;font-weight:700;line-height:1.1;margin:0}
 h1{font-size:clamp(30px,5vw,46px)}h2{font-size:24px;margin:0 0 6px}h3{font-size:18px}
 .wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,3vw,32px)}
 .scroll{overflow-x:auto}
@@ -16,7 +16,7 @@ header{background:var(--g);color:#fff;padding:22px 0 26px}
 .figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px 18px;margin-top:14px}
 .figs div{border-top:4px solid var(--c);padding-top:6px}
 .figs span{display:block;font-size:13px;color:#cfe3d6}
-.figs b{font:700 26px/1.15 "Inter Tight",sans-serif;color:#fff}
+.figs b{font:700 26px/1.15 "Segoe UI",system-ui,-apple-system,sans-serif;color:#fff}
 .warn{background:var(--coral);color:#fff;padding:10px 14px;border-radius:8px;margin-top:14px;font-weight:500}
 nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
 nav .wrap{display:flex;gap:4px;overflow-x:auto;align-items:center}
@@ -27,12 +27,12 @@ main{padding:26px 0 60px}
 section{margin-bottom:34px}
 .hint{color:var(--mute);font-size:14px;margin:0 0 14px;max-width:75ch}
 .banner{background:var(--lime);color:#173b20;padding:12px 16px;border-radius:8px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:22px}
-button,.btn{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button,.btn{font:600 15px inherit;font-family:inherit;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 button.pri{background:var(--g);border-color:var(--g);color:#fff}
 button.ghost{background:none;border:0;color:var(--mute);min-width:44px;padding:0 8px}
 button:disabled{opacity:.45;cursor:default}
 button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-input,select{font:16px Inter,sans-serif;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%}
+input,select{font:16px inherit;font-family:inherit;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;flex-wrap:wrap}
 .seg button{border:0;border-radius:0;background:none}
 .seg button.on{background:var(--g);color:#fff}
