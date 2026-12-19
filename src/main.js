@@ -164,11 +164,23 @@ function createWindow() {
   win.webContents.on('did-fail-load', (_e, code, desc, url) => log(`load failed ${code} ${desc} ${url}`));
   win.webContents.on('render-process-gone', (_e, d) => { log(`renderer gone: ${d.reason}`); if (d.reason !== 'clean-exit') win.reload(); });
   win.webContents.on('console-message', (_e, level, message) => { if (level >= 3) log(`console: ${message}`); });
-  setTimeout(() => {
-    if (pageReady) return;
-    log('page did not start within 12s');
+  // Check that the window really drew something, not just its background colour.
+  const fallback = why => {
+    log(why);
     if (!fs.existsSync(GPU_FLAG())) { fs.writeFileSync(GPU_FLAG(), '1'); app.relaunch(); app.exit(0); }
-  }, 12000);
+  };
+  setTimeout(async () => {
+    if (!pageReady) return fallback('page did not start within 12s');
+    try {
+      const img = await win.webContents.capturePage();
+      const { width, height } = img.getSize();
+      const px = img.toBitmap();
+      if (!width || !height || !px.length) return fallback('window captured empty');
+      let differs = 0;
+      for (let i = 0; i < px.length; i += 4 * 97) if (Math.abs(px[i] - px[0]) + Math.abs(px[i + 1] - px[1]) + Math.abs(px[i + 2] - px[2]) > 30) differs++;
+      if (differs < 5) fallback('window is a single colour after start');
+    } catch (e) { log('capture failed: ' + e.message); }
+  }, 6000);
 
   // Plaid opens some banks' sign-in (OAuth) in a popup from its own frame: allow those.
   // Every other link opens in your normal browser.

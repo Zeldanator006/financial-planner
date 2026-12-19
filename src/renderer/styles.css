@@ -27,12 +27,12 @@ main{padding:26px 0 60px}
 section{margin-bottom:34px}
 .hint{color:var(--mute);font-size:14px;margin:0 0 14px;max-width:75ch}
 .banner{background:var(--lime);color:#173b20;padding:12px 16px;border-radius:8px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:22px}
-button,.btn{font:600 15px inherit;font-family:inherit;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button,.btn{font-size:15px;font-weight:600;font-family:inherit;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 button.pri{background:var(--g);border-color:var(--g);color:#fff}
 button.ghost{background:none;border:0;color:var(--mute);min-width:44px;padding:0 8px}
 button:disabled{opacity:.45;cursor:default}
 button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-input,select{font:16px inherit;font-family:inherit;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%}
+input,select{font-size:16px;font-family:inherit;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;flex-wrap:wrap}
 .seg button{border:0;border-radius:0;background:none}
 .seg button.on{background:var(--g);color:#fff}
